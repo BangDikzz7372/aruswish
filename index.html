@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f2e38">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ArusWish</title>
+<meta name="claude:search" content="ArusWish adalah pengelola keuangan pribadi untuk mencatat pemasukan dan pengeluaran serta memantau wishlist barang dengan foto dan progres tabungan. Ada grafik bulanan, kategori pengeluaran, kalkulator, penyembunyi nominal, dan mode gelap atau terang.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><strong>ArusWish</strong><button data-go="home" aria-current="page">Beranda</button><button data-go="tx">Transaksi</button><button data-go="wish">Wishlist</button><button data-go="stats">Analisis</button><button data-go="set">Pengaturan</button></nav>
+<main>
+<header><h1 id="title">Beranda</h1><div class="row"><button data-a="eye" id="eye"></button><button data-a="calc">Kalkulator</button></div></header>
+<div id="note" class="card" hidden></div>
+<div class="filters" id="period" style="margin-bottom:16px"><select id="month" aria-label="Bulan"></select><select id="year" aria-label="Tahun"></select></div>
+
+<section data-p="home">
+<div class="card hero"><span>Total saldo saat ini</span><b id="saldo">Rp0</b><span id="free"></span></div>
+<div class="stats" id="cards"></div>
+<div class="stats" id="wallets"></div>
+<div class="two"><div class="card"><h2>Masuk dan keluar</h2><div data-chart="bars"></div></div><div class="card"><h2>Pengeluaran per kategori</h2><div data-chart="cats"></div></div></div>
+<div class="card"><h2>Wishlist teratas</h2><div id="top"></div></div>
+<div class="card"><h2>Transaksi terakhir</h2><div id="recent"></div><button data-go="tx">Lihat semua</button></div>
+</section>
+
+<section data-p="tx" hidden>
+<div class="filters"><button data-sub="hist" class="pri">Riwayat</button><button data-sub="debt">Utang &amp; Patungan</button></div>
+<div data-pane="hist" class="pane">
+<div class="filters"><input id="q" type="search" placeholder="Cari transaksi" aria-label="Cari di semua bulan"><button id="fbtn" data-ui="filter" aria-expanded="false" style="flex:none">Filter</button></div>
+<div id="fbox" class="card" hidden>
+<label>Urutkan<select id="sort"><option value="date">Tanggal terbaru</option><option value="added">Baru ditambahkan</option><option value="in">Pemasukan di atas</option><option value="out">Pengeluaran di atas</option><option value="big">Nominal terbesar</option><option value="old">Tanggal terlama</option></select></label>
+<label>Jenis<select id="ftype"><option value="">Semua jenis</option><option value="in">Pemasukan</option><option value="out">Pengeluaran</option><option value="transfer">Transfer</option></select></label>
+<label>Dompet<select id="fwallet"></select></label>
+<label>Kategori<select id="fcat"></select></label>
+<button data-ui="reset">Hapus filter</button>
+</div>
+<div class="card" id="list"></div>
+</div>
+<div data-pane="debt" class="pane" hidden>
+<div class="stats" id="debtsum"></div>
+<div class="row"><button class="pri" data-x="debt">+ Utang / piutang</button><button data-x="split">Bagi tagihan</button></div>
+<div class="card"><p class="mut">Hanya catatan, tidak mengubah saldo dompet.</p><div id="debts"></div></div>
+</div>
+</section>
+
+<section data-p="wish" hidden>
+<div class="filters"><button data-sub="target" class="pri">Target</button><button data-sub="shop">Daftar Belanja</button></div>
+<div data-pane="target" class="pane">
+<div class="stats" id="wsum"></div>
+<button class="pri" data-a="wish">+ Barang impian</button>
+<div class="filters"><select id="fstatus" aria-label="Status"><option value="">Semua status</option><option value="menunggu">Menunggu</option><option value="ditabung">Sedang ditabung</option><option value="dibeli">Sudah dibeli</option></select>
+<select id="fprio" aria-label="Prioritas"><option value="">Semua prioritas</option><option value="wajib">Wajib</option><option value="butuh">Butuh</option><option value="ingin">Ingin</option></select></div>
+<div class="wish" id="wish"></div>
+</div>
+<div data-pane="shop" class="pane" hidden>
+<div class="row"><button class="pri" data-x="shop">+ Barang belanja</button><button data-x="convert">Catat yang dicentang</button><button data-x="shareshop">Bagikan</button></div>
+<div class="card"><p class="mut" id="shopsum"></p><div id="shoplist"></div></div>
+</div>
+</section>
+
+<section data-p="stats" hidden>
+<div class="card"><h2>Batas pengeluaran per bulan</h2><div id="budgets"></div><button data-a="budget">Atur batas</button></div>
+<div class="card"><h2>Pergerakan saldo, 6 bulan</h2><div id="line"></div></div>
+<div class="two"><div class="card"><h2>Masuk dan keluar</h2><div data-chart="bars"></div></div><div class="card"><h2>Pengeluaran per kategori</h2><div data-chart="cats"></div></div></div>
+</section>
+
+<section data-p="set" hidden>
+<div class="card"><h2>Dompet</h2><div id="wlist"></div><button data-a="wallet">+ Dompet</button></div>
+<div class="card" id="account" hidden><h2>Akun</h2><p class="mut" id="who"></p><div class="row"><button class="pri" data-ui="login">Masuk dengan Google</button><button data-ui="upload">Unggah data HP ini</button><button data-ui="logout">Keluar</button></div></div>
+<div class="card"><h2>Tampilan</h2><button data-a="theme" id="themebtn"></button></div>
+<div class="card"><h2>Data contoh</h2><p class="mut">Hanya tampil saat data Anda masih kosong.</p><button data-a="sample" id="samplebtn"></button></div>
+<div class="card"><h2>Cadangan data</h2><div class="row"><button data-a="backup">Unduh cadangan</button><label class="btn" style="margin:0">Pulihkan<input type="file" id="restore" accept=".json" hidden></label></div></div>
+<p class="mut" id="where"></p>
+</section>
+</main>
+<button id="fab" class="pri" data-a="tx" aria-label="Catat transaksi">+</button>
+<dialog id="dlg"><form id="form"><h2 id="dt"></h2><div id="fields"></div><div class="row"><button class="pri" id="save">Simpan</button><button type="button" data-a="close">Batal</button></div></form></dialog>
+<dialog id="calc"><h2>Kalkulator</h2><output id="screen">0</output><div id="keys"></div>
+<div class="row" style="margin-top:10px"><button class="pri" data-use="tx">Pakai di transaksi</button><button data-use="wish">Pakai di wishlist</button><button data-x="calc">Bagikan</button><button data-use="">Tutup</button></div></dialog>
+<dialog id="share"><h2>Bagikan</h2><div id="shareopts"></div><textarea id="sharetext" rows="6" aria-label="Teks yang dibagikan"></textarea>
+<p class="mut">Jangan bagikan nomor rekening atau PIN.</p>
+<div class="row"><a class="btn pri" id="wa" target="_blank" rel="noopener noreferrer">Kirim ke WhatsApp</a><button data-x="copy">Salin teks</button><button data-x="native" id="native" hidden>Aplikasi lain</button><button data-x="close">Tutup</button></div></dialog>
+<div id="toast" role="status"></div>
+<script src="firebase-config.js"></script>
+<script src="store.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+<script src="extra.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

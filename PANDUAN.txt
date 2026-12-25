@@ -1,0 +1,33 @@
+PANDUAN DEPLOY ARUSWISH (bisa dari HP, pakai Chrome)
+
+Ekstrak aruswish.zip dulu. Semua file ada di satu folder.
+
+A. FIREBASE (login Google + backup data)
+1. Buka console.firebase.google.com, buat proyek baru. Pakai paket gratis (Spark).
+2. Tambahkan aplikasi Web (ikon </>). Salin isi firebaseConfig.
+3. Buka firebase-config.js dengan editor teks, ganti "null" dengan isi itu. Contoh:
+   window.FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
+4. Menu Authentication > Sign-in method > aktifkan Google.
+5. Menu Firestore Database > Create database > mode production.
+6. Tab Rules: hapus isinya, tempel isi file firestore.rules, tekan Publish.
+   JANGAN pakai "test mode", karena data bisa dibaca orang lain.
+
+B. HOSTING DI GITHUB PAGES
+1. Buat akun github.com, lalu buat repository baru (Public), misalnya "aruswish".
+2. "uploading an existing file", unggah SEMUA file, lalu Commit.
+3. Settings > Pages > Branch: main > Save. Tunggu beberapa menit.
+4. Alamatnya: https://NAMAKAMU.github.io/aruswish/
+5. Kembali ke Firebase: Authentication > Settings > Authorized domains > tambahkan NAMAKAMU.github.io
+
+C. PASANG DI HP
+Buka alamatnya di Chrome > menu titik tiga > "Instal aplikasi" atau "Tambahkan ke layar utama".
+
+D. PINDAHKAN DATA LAMA
+1. Di ArusWish versi Claude: Pengaturan > Unduh cadangan.
+2. Di website baru: Pengaturan > Masuk dengan Google, lalu Pulihkan.
+Foto barang dari versi Claude tidak ikut pindah, jadi unggah ulang lewat Edit.
+
+CATATAN KEAMANAN
+- Isi firebase-config.js memang boleh terlihat publik. Yang melindungi data adalah firestore.rules.
+- Repository publik hanya berisi kode, bukan data keuangan Anda.
+- Aktifkan verifikasi 2 langkah di akun Google dan GitHub.
