@@ -42,6 +42,8 @@ const balance=(w,tx)=>tx.reduce((s,x)=>s+(wOf(x)===w.id?(x.type==='in'?+x.amount
 sum=(l,t)=>l.filter(x=>x.type===t).reduce((s,x)=>s+ +x.amount,0);
 const btn=(a,id,label,extra='')=>`<button data-a="${a}" data-id="${esc(id)}" ${extra}>${label}</button>`;
 const txRow=(x,actions)=>{const tr=x.type==='transfer';return `<div class="tx"><div><b>${esc(x.name||x.cat)}</b><div class="mut">${esc(x.date)} · ${tr?esc(wName(wOf(x))+' → '+wName(x.to)):esc(x.cat+' · '+wName(wOf(x)))}</div></div><div class="side"><b class="${tr?'':x.type==='in'?'in':'out'}">${tr?'⇄ ':x.type==='in'?'+':'-'}${rp(x.amount)}</b>${actions?'<div class="acts">'+btn('tx',x.id,'Edit')+btn('del',x.id,'Hapus')+'</div>':''}</div></div>`};
+const waiting=x=>!x.bought&&x.cooldownUntil>Date.now();
+const waitText=x=>{const h=Math.ceil((x.cooldownUntil-Date.now())/36e5);return h>24?Math.ceil(h/24)+' hari lagi':h+' jam lagi'};
 const progress=x=>x.bought?100:Math.min(100,Math.round((x.saved||0)/x.price*100));
 const cardList=(el,list)=>el.innerHTML=list.map(s=>`<div class="card">${s[0]}<b class="${s[2]||''}">${s[1]}</b></div>`).join('');
 
@@ -56,7 +58,7 @@ function charts(tx,period){
  const mon=tx.filter(x=>x.date.startsWith(period)&&x.type==='out'),total=sum(mon,'out');
  const cs=CATS.out.map((c,i)=>[c,sum(mon.filter(x=>(CATS.out.includes(x.cat)?x.cat:'Lainnya')===c),'out'),COL[i]]).filter(c=>c[1]).sort((a,b)=>b[1]-a[1]);
  let off=25;
- const donut=cs.length?`<svg viewBox="0 0 42 42" style="max-width:170px;margin:auto" role="img" aria-label="Diagram kategori">${cs.map(c=>{const n=c[1]/total*100,s=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${c[2]}" stroke-width="6" stroke-dasharray="${n} ${100-n}" stroke-dashoffset="${off}"/>`;off-=n;return s}).join('')}</svg>`+cs.map(c=>`<div class="tx"><div><span style="color:${c[2]}">●</span> ${c[0]}</div><b>${rp(c[1])} <span class="mut">${Math.round(c[1]/total*100)}%</span></b></div>`).join(''):'<p class="mut">Belum ada pengeluaran di bulan ini.</p>';
+ const donut=cs.length?`<svg viewBox="0 0 42 42" style="max-width:170px;margin:auto" role="img" aria-label="Diagram kategori">${cs.map(c=>{const n=c[1]/total*100,s=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${c[2]}" stroke-width="6" stroke-dasharray="${n} ${100-n}" stroke-dashoffset="${off}"/>`;off-=n;return s}).join('')}</svg>`+cs.map(c=>`<div class="tx"><div><span style="color:${c[2]}">●</span> ${c[0]}</div><b>${rp(c[1])} <span class="mut">${Math.round(c[1]/total*100)}%</span></b></div>`).join(''):'<svg viewBox="0 0 42 42" style="max-width:170px;margin:auto" aria-hidden="true"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--line)" stroke-width="6"/></svg><p class="mut">Belum ada pengeluaran di bulan ini. Catat satu pengeluaran supaya diagram terisi.</p>';
  document.querySelectorAll('[data-chart]').forEach(e=>e.innerHTML=e.dataset.chart==='bars'?bars:donut);
 }
 
@@ -66,7 +68,7 @@ function wishCard(x){
  <div class="row"><span class="tag ${pr}">${PRIO[pr]}</span><span class="tag">${STAT[status(x)]}</span></div><b>${esc(x.name)}</b><span>${rp(x.price)}</span><div class="bar"><i style="width:${pc}%"></i></div>
  <span class="mut">${x.bought?'Sudah dibeli':`${pc}% terkumpul · ${left<=0?'siap dibeli':'kurang '+rp(left)+(pace>0?' · ± '+Math.ceil(left/pace)+' bulan lagi':'')}`}</span>
  ${x.note?`<span class="mut">${esc(x.note)}</span>`:''}${/^https?:\/\//i.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Buka toko</a>`:''}
- <div class="row">${x.bought?'':btn('save',x.id,'Tabung')+btn('buy',x.id,'Tandai dibeli')}${btn('wish',x.id,'Edit')}${btn('sharewish',x.id,'Bagikan')}${btn('del',x.id,'Hapus')}</div></div></div>`;
+ <div class="row">${x.bought?'':btn('save',x.id,'Tabung')+btn('buy',x.id,waiting(x)?'Tunggu '+waitText(x):'Tandai dibeli',waiting(x)?'disabled':'')}${btn('wish',x.id,'Edit')}${btn('sharewish',x.id,'Bagikan')}${btn('del',x.id,'Hapus')}</div></div></div>`;
 }
 
 function render(){
@@ -106,6 +108,7 @@ function render(){
  const fs=$('fstatus').value,fp=$('fprio').value;
  $('wish').innerHTML=w.filter(x=>(!fs||status(x)===fs)&&(!fp||(x.priority||'ingin')===fp)).map(wishCard).join('')||'<p class="mut">Tidak ada barang untuk ditampilkan.</p>';
  if(typeof renderExtra==='function')renderExtra();
+ if(typeof renderPlus==='function')renderPlus();
  const nf=['ftype','fwallet','fcat'].filter(i=>$(i).value).length+($('sort').value!=='date'?1:0);
  $('fbtn').textContent=nf?`Filter (${nf})`:'Filter';
  $('account').hidden=!store?.canLogin;
@@ -149,17 +152,20 @@ function budgetForm(){
  async()=>{if(!num('f-lim'))return false;const cat=$('f-cat').value;return put({id:'budget'+CATS.out.indexOf(cat),type:'budget',cat,limit:num('f-lim')})});
 }
 async function buy(x,wallet){
+ if(waiting(x)){toast('Masih masa tunggu, '+waitText(x));return false}
  const t={id:uid(),type:'out',amount:x.price,cat:'Belanja',name:x.name,date:ymd(new Date()),wish:x.id,wallet:wallet||'utama'};
  if(!await put(t))return false;
  if(!await put({...x,bought:true,prevSaved:x.saved||0,saved:0,txId:t.id})){await del(t.id);return false}
 }
 async function photo(file){const img=await createImageBitmap(file),s=Math.min(1,600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return store.upload(c)}
 function wishForm(x){
- openForm(x?'Edit barang':'Barang impian',field('Nama barang','f-name',`required maxlength="60" value="${esc(x?.name)}"`)+cash('Target harga (Rp)','f-price',x?.price)+select('Prioritas','f-prio',PRIO,x?.priority||'ingin')+(x?.bought?'':select('Status','f-stat',STAT,x?status(x):'menunggu'))+field('Link toko','f-url',`type="url" placeholder="https://" value="${esc(x?.url)}"`)+field('Catatan / alasan ingin membeli','f-note',`maxlength="200" value="${esc(x?.note)}"`)+field('Foto barang','f-photo','type="file" accept="image/*"'),
+ openForm(x?'Edit barang':'Barang impian',field('Nama barang','f-name',`required maxlength="60" value="${esc(x?.name)}"`)+cash('Target harga (Rp)','f-price',x?.price)+select('Prioritas','f-prio',PRIO,x?.priority||'ingin')+(x?.bought?'':select('Status','f-stat',STAT,x?status(x):'menunggu'))+(x?.bought?'':select('Masa tunggu sebelum boleh dibeli (khusus Ingin)','f-wait',{keep:waiting(x||{})?'Lanjutkan, '+waitText(x):'Tanpa masa tunggu',...(waiting(x||{})?{0:'Batalkan masa tunggu'}:{}),24:'24 jam',168:'7 hari'},'keep'))+field('Link toko','f-url',`type="url" placeholder="https://" value="${esc(x?.url)}"`)+field('Catatan / alasan ingin membeli','f-note',`maxlength="200" value="${esc(x?.note)}"`)+field('Foto barang','f-photo','type="file" accept="image/*"'),
  async()=>{if(!$('f-name').value.trim()||!num('f-price')){toast('Isi nama dan harga barang');return false}
   let p=x?.photo||'';const f=$('f-photo').files[0];if(f)try{p=await photo(f)}catch{toast('Foto gagal diunggah. Coba foto JPG atau PNG.');return false}
   const st=$('f-stat')?.value,n={saved:0,...x,id:x?.id||uid(),type:'wish',name:$('f-name').value.trim(),price:num('f-price'),priority:$('f-prio').value,url:$('f-url').value.trim(),note:$('f-note').value.trim(),photo:p};
   if(!x?.bought)n.status=st==='ditabung'?'ditabung':'menunggu';
+  const wait=$('f-wait')?.value;if(wait&&wait!=='keep')n.cooldownUntil=+wait?Date.now()+wait*36e5:0;
+  if(n.priority!=='ingin')n.cooldownUntil=0;
   if(!await put(n))return false;
   if(st==='dibeli')return buy(n)});
 }
@@ -228,8 +234,9 @@ $('restore').addEventListener('change',async e=>{
  try{if(!ready)throw 0;const l=JSON.parse(await e.target.files[0].text()),ok=n=>Number.isFinite(+n)&&+n>=0,id=v=>/^[a-z0-9]+$/i.test(v);
   // periksa semua dulu supaya tidak terpulihkan setengah
   for(const x of l){if(!id(x.id))throw 0;
-   if(x.type==='wish'){if(typeof x.name!=='string'||!(+x.price>0))throw 0;if(!window.claude&&String(x.photo||'').startsWith('/_blob/'))x.photo='';x.price=+x.price;x.saved=ok(x.saved)?+x.saved:0;x.prevSaved=ok(x.prevSaved)?+x.prevSaved:0}
+   if(x.type==='wish'){if(typeof x.name!=='string'||!(+x.price>0))throw 0;if(!window.claude&&String(x.photo||'').startsWith('/_blob/'))x.photo='';x.cooldownUntil=+x.cooldownUntil||0;x.price=+x.price;x.saved=ok(x.saved)?+x.saved:0;x.prevSaved=ok(x.prevSaved)?+x.prevSaved:0}
    else if(x.type==='wallet'){if(typeof x.name!=='string'||!KIND[x.kind]||!ok(x.initial))throw 0;x.initial=+x.initial}
+   else if(x.type==='rec'){if(typeof x.name!=='string'||!(+x.amount>0)||!['in','out'].includes(x.dir)||!['weekly','monthly'].includes(x.freq)||!/^\d{4}-\d\d-\d\d$/.test(x.next)||(x.wallet&&!id(x.wallet)))throw 0;x.amount=+x.amount;x.day=+x.day||1;x.cat=String(x.cat||'Lainnya');x.active=!!x.active}
    else if(x.type==='budget'){if(!CATS.out.includes(x.cat)||!(+x.limit>0))throw 0;x.limit=+x.limit}
    else if(x.type==='shop'){if(typeof x.name!=='string'||!(+x.price>0)||(x.txId&&!id(x.txId)))throw 0;x.price=+x.price}
    else if(x.type==='debt'){if(typeof x.name!=='string'||!(+x.amount>0)||!['piutang','utang'].includes(x.dir)||(x.due&&!/^\d{4}-\d\d-\d\d$/.test(x.due)))throw 0;x.amount=+x.amount}

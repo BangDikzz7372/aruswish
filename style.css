@@ -47,3 +47,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
 textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 a.btn{text-decoration:none}a.pri{color:var(--bg)}
 .filters>#fbtn{flex:none}
+body.wall::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--bg) 45%,transparent),color-mix(in srgb,var(--bg) 45%,transparent)),var(--wall) center/cover}
+body.wall .card:not(.hero),body.wall .item{background:color-mix(in srgb,var(--card) 84%,transparent)}
+body.wall header h1{text-shadow:0 0 8px var(--bg)}
+button:disabled{opacity:.5;cursor:default}

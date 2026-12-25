@@ -1,6 +1,6 @@
 /* Jaringan dulu supaya selalu versi terbaru; kalau offline pakai salinan tersimpan. */
-const CACHE = 'aruswish-v1';
-const FILES = ['./', 'index.html', 'style.css', 'firebase-config.js', 'store.js', 'calc.js', 'app.js', 'extra.js', 'pwa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'aruswish-v2';
+const FILES = ['./', 'index.html', 'style.css', 'firebase-config.js', 'store.js', 'calc.js', 'app.js', 'extra.js', 'plus.js', 'pwa.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {

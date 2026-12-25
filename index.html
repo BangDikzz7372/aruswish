@@ -27,7 +27,7 @@
 </section>
 
 <section data-p="tx" hidden>
-<div class="filters"><button data-sub="hist" class="pri">Riwayat</button><button data-sub="debt">Utang &amp; Patungan</button></div>
+<div class="filters"><button data-sub="hist" class="pri">Riwayat</button><button data-sub="debt">Utang</button><button data-sub="rec">Rutin</button></div>
 <div data-pane="hist" class="pane">
 <div class="filters"><input id="q" type="search" placeholder="Cari transaksi" aria-label="Cari di semua bulan"><button id="fbtn" data-ui="filter" aria-expanded="false" style="flex:none">Filter</button></div>
 <div id="fbox" class="card" hidden>
@@ -43,6 +43,10 @@
 <div class="stats" id="debtsum"></div>
 <div class="row"><button class="pri" data-x="debt">+ Utang / piutang</button><button data-x="split">Bagi tagihan</button></div>
 <div class="card"><p class="mut">Hanya catatan, tidak mengubah saldo dompet.</p><div id="debts"></div></div>
+</div>
+<div data-pane="rec" class="pane" hidden>
+<button class="pri" data-new="rec">+ Jadwal rutin</button>
+<div class="card"><p class="mut">Dicatat otomatis saat aplikasi dibuka pada atau setelah tanggalnya.</p><div id="recs"></div></div>
 </div>
 </section>
 
@@ -63,6 +67,7 @@
 
 <section data-p="stats" hidden>
 <div class="card"><h2>Batas pengeluaran per bulan</h2><div id="budgets"></div><button data-a="budget">Atur batas</button></div>
+<div class="two"><div class="card"><h2>Pengeluaran: banding bulan lalu</h2><div id="compare"></div></div><div class="card"><h2>Kebutuhan vs keinginan</h2><div id="needwant"></div></div></div>
 <div class="card"><h2>Pergerakan saldo, 6 bulan</h2><div id="line"></div></div>
 <div class="two"><div class="card"><h2>Masuk dan keluar</h2><div data-chart="bars"></div></div><div class="card"><h2>Pengeluaran per kategori</h2><div data-chart="cats"></div></div></div>
 </section>
@@ -70,7 +75,7 @@
 <section data-p="set" hidden>
 <div class="card"><h2>Dompet</h2><div id="wlist"></div><button data-a="wallet">+ Dompet</button></div>
 <div class="card" id="account" hidden><h2>Akun</h2><p class="mut" id="who"></p><div class="row"><button class="pri" data-ui="login">Masuk dengan Google</button><button data-ui="upload">Unggah data HP ini</button><button data-ui="logout">Keluar</button></div></div>
-<div class="card"><h2>Tampilan</h2><button data-a="theme" id="themebtn"></button></div>
+<div class="card"><h2>Tampilan</h2><div class="row"><button data-a="theme" id="themebtn"></button><label class="btn" style="margin:0">Pilih wallpaper<input type="file" id="wallfile" accept="image/*" hidden></label><button data-new="nowall" id="nowall" hidden>Hapus wallpaper</button></div><p class="mut">Wallpaper tersimpan di HP ini saja.</p></div>
 <div class="card"><h2>Data contoh</h2><p class="mut">Hanya tampil saat data Anda masih kosong.</p><button data-a="sample" id="samplebtn"></button></div>
 <div class="card"><h2>Cadangan data</h2><div class="row"><button data-a="backup">Unduh cadangan</button><label class="btn" style="margin:0">Pulihkan<input type="file" id="restore" accept=".json" hidden></label></div></div>
 <p class="mut" id="where"></p>
@@ -89,6 +94,7 @@
 <script src="calc.js"></script>
 <script src="app.js"></script>
 <script src="extra.js"></script>
+<script src="plus.js"></script>
 <script src="pwa.js"></script>
 </body>
 </html>
