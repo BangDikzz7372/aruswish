@@ -21,4 +21,4 @@ Catat pemasukan dan pengeluaran harian, lalu pantau tabungan menuju barang yang 
 Saat ini dalam tahap pengembangan (Versi `1.0.0` / MVP).
 
 ## Hak Cipta
-© 2026 [Nama Panggilan / Nama Studio]. Seluruh hak cipta dilindungi.
+© 2026 [Bang_Dikzz]. Seluruh hak cipta dilindungi.
