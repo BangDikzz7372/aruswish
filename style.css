@@ -51,3 +51,10 @@ body.wall::before{content:"";position:fixed;inset:0;z-index:-1;background:linear
 body.wall .card:not(.hero),body.wall .item{background:color-mix(in srgb,var(--card) 84%,transparent)}
 body.wall header h1{text-shadow:0 0 8px var(--bg)}
 button:disabled{opacity:.5;cursor:default}
+/* animasi pindah halaman dan navigasi kaca */
+@media(prefers-reduced-motion:no-preference){
+section[data-p]:not([hidden]),.pane:not([hidden]){animation:masuk .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes masuk{from{opacity:0;transform:translateY(14px) scale(.99)}}
+nav button{transition:background-color .25s,color .25s,transform .15s}nav button:active{transform:scale(.92)}}
+@supports (backdrop-filter:blur(1px)){
+nav{background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 #ffffff2e}}
