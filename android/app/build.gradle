@@ -14,4 +14,16 @@ android {
     if (ks) signingConfigs { tetap { storeFile file(ks); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias 'aruswish'; keyPassword System.getenv('KEYSTORE_PASSWORD') } }
     buildTypes { release { signingConfig ks ? signingConfigs.tetap : signingConfigs.debug } }
 }
-dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
+// File website disalin ke dalam APK setiap kali dibangun.
+def webAssets = layout.buildDirectory.dir('web-assets')
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from(rootProject.projectDir.parentFile.listFiles().findAll { it.isFile() && it.name ==~ /.*\.(html|js|css|png)/ && it.name != 'sw.js' })
+    into webAssets
+}
+android.sourceSets.main.assets.srcDir webAssets
+preBuild.dependsOn copyWeb
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}

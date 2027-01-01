@@ -77,6 +77,7 @@ async function googleStore(config, onData, onError) {
 
 async function createStore(onData, onError) {
   if (window.claude?.use) return claudeStore(onData, onError);
+  if (window.AndroidApp) return localAdapter(onData); // APK: data di HP, tanpa login web
   if (!window.FIREBASE_CONFIG) return localAdapter(onData);
   try { return await googleStore(window.FIREBASE_CONFIG, onData, onError); }
   catch { onError('Login Google belum bisa dimuat. Data disimpan di browser ini.'); return localAdapter(onData); }

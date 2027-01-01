@@ -222,6 +222,7 @@ document.addEventListener('click',e=>{
 });
 async function backup(){
  const data=JSON.stringify(real(),null,1),name='cadangan-dompet.json',dl=window.claude?.use?await claude.use('downloads'):null;
+ if(window.AndroidApp)return AndroidApp.save(name,data);
  if(dl)return dl.save({filename:name,data}).catch(()=>toast('Unduhan dibatalkan'));
  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));l.download=name;l.click();
 }

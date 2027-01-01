@@ -1,8 +1,8 @@
 name: Bangun APK
 on:
   push:
-    branches: [main, update-aplikasi-apk]
-    paths: ['android/**', '.github/workflows/apk.yml']
+    branches: [main]
+    paths: ['android/**', '*.html', '*.js', '*.css', '*.png', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
