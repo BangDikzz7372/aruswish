@@ -10,7 +10,7 @@ const SAMPLE=[];[5,4,3,2,1,0].forEach((m,i)=>{SAMPLE.push({id:'s'+m,type:'in',am
 {id:'a'+m,type:'out',amount:1100000+i*60000,cat:'Makan',name:'Makan',date:ago(m,5)},{id:'b'+m,type:'out',amount:450000,cat:'Transportasi',name:'Bensin',date:ago(m,9)},{id:'c'+m,type:'out',amount:300000+(i%3)*150000,cat:'Hiburan',name:'Jalan-jalan',date:ago(m,15)})});
 SAMPLE.push({id:'w1',type:'wish',name:'Laptop',price:8500000,saved:3500000},{id:'w2',type:'wish',name:'Sepatu lari',price:900000,saved:700000});
 const CATS={out:['Makan','Transportasi','Belanja','Tagihan','Kebutuhan rutin','Hiburan','Pendidikan','Kesehatan','Lainnya'],in:['Gaji','Bonus','Usaha','Hadiah','Tabungan awal','Lainnya']};
-const COL=['#0d9488','#e0902f','#8b6fd6','#d1495b','#3b82c4','#3f9d6a','#7a9e2f','#c2679b','#8a949a'];
+const COL=['#ff4fc8','#22c5e8','#8b5cf6','#ffb347','#3b82f6','#2dd4a8','#f76e8e','#c084fc','#9a8fb5'];
 const PRIO={wajib:'Wajib',butuh:'Butuh',ingin:'Ingin'},STAT={menunggu:'Menunggu',ditabung:'Sedang ditabung',dibeli:'Sudah dibeli'};
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem('di-'+k);localStorage.setItem('di-'+k,v)}catch{return null}};
 const status=x=>x.bought?'dibeli':x.status==='ditabung'||x.saved>0?'ditabung':'menunggu';
@@ -109,6 +109,7 @@ function render(){
  $('wish').innerHTML=w.filter(x=>(!fs||status(x)===fs)&&(!fp||(x.priority||'ingin')===fp)).map(wishCard).join('')||'<p class="mut">Tidak ada barang untuk ditampilkan.</p>';
  if(typeof renderExtra==='function')renderExtra();
  if(typeof renderPlus==='function')renderPlus();
+ if(typeof renderFx==='function')renderFx();
  const nf=['ftype','fwallet','fcat'].filter(i=>$(i).value).length+($('sort').value!=='date'?1:0);
  $('fbtn').textContent=nf?`Filter (${nf})`:'Filter';
  $('account').hidden=!store?.canLogin;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f2e38">
+<meta name="theme-color" content="#2d1260">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="google-site-verification" content="qYq8InX7bj-iBMKT849dN1QHHou0tv1okrn1OJWuiz0" />
 <meta name="description" content="ArusWish: pengelola keuangan dan wishlist. Catat pemasukan, pengeluaran, tabungan, dan barang impian lengkap dengan foto dan grafik.">
@@ -11,8 +11,11 @@
 <meta name="claude:search" content="ArusWish adalah pengelola keuangan pribadi untuk mencatat pemasukan dan pengeluaran serta memantau wishlist barang dengan foto dan progres tabungan. Ada grafik bulanan, kategori pengeluaran, kalkulator, penyembunyi nominal, dan mode gelap atau terang.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="vapor.css">
+<link rel="icon" href="icon-192.png">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 800" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#22c5e8"/><stop offset=".35" stop-color="#ff4fc8"/><stop offset=".7" stop-color="#6d28d9"/><stop offset="1" stop-color="#000b2d"/></linearGradient></defs><path d="M100 0H45C0 100 80 200 35 300S0 500 45 600S10 730 40 800H100Z" fill="url(#sg)"/></svg><img src="icon-512.png" alt=""></div>
 <nav><strong>ArusWish</strong><button data-go="home" aria-current="page">Beranda</button><button data-go="tx">Transaksi</button><button data-go="wish">Wishlist</button><button data-go="stats">Analisis</button><button data-go="set">Pengaturan</button></nav>
 <main>
 <header><h1 id="title">Beranda</h1><div class="row"><button data-a="eye" id="eye"></button><button data-a="calc">Kalkulator</button></div></header>
@@ -20,7 +23,7 @@
 <div class="filters" id="period" style="margin-bottom:16px"><select id="month" aria-label="Bulan"></select><select id="year" aria-label="Tahun"></select></div>
 
 <section data-p="home">
-<div class="card hero"><span>Total saldo saat ini</span><b id="saldo">Rp0</b><span id="free"></span></div>
+<div class="card hero"><span>Total saldo saat ini</span><b id="saldo">Rp0</b><span id="free"></span><div class="spark" id="spark" tabindex="0" role="group" aria-label="Saldo 30 hari terakhir, geser dengan tombol panah"><small>30 hari terakhir · sentuh grafik</small><div class="plot" id="plot"></div></div></div>
 <div class="stats" id="cards"></div>
 <div class="stats" id="wallets"></div>
 <div class="two"><div class="card"><h2>Masuk dan keluar</h2><div data-chart="bars"></div></div><div class="card"><h2>Pengeluaran per kategori</h2><div data-chart="cats"></div></div></div>
@@ -97,6 +100,7 @@
 <script src="app.js"></script>
 <script src="extra.js"></script>
 <script src="plus.js"></script>
+<script src="fx.js"></script>
 <script src="pwa.js"></script>
 </body>
 </html>

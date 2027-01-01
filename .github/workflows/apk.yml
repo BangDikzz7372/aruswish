@@ -1,0 +1,35 @@
+name: Bangun APK
+on:
+  push:
+    branches: [main, update-aplikasi-apk]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Siapkan kunci (kalau ada)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/aruswish.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/aruswish.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Bangun APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd android && gradle --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../ArusWish.apk
+      - name: Terbitkan di halaman Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "apk-$GITHUB_RUN_NUMBER" ArusWish.apk --target "$GITHUB_SHA" --title "ArusWish APK $GITHUB_RUN_NUMBER" --notes "Unduh ArusWish.apk lalu pasang di HP Android."

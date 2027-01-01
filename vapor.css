@@ -1,0 +1,42 @@
+/* Tema Vaporwave: menimpa warna di style.css */
+:root{--bg:#f7eefc;--card:#fffaff;--ink:#2a1650;--mut:#6d5a8f;--line:#e5d3f2;--acc:#b0249c;--in:#08736f;--out:#c2255c;--hero:#2d1260;--cyan:#0aa6c2;--pink:#ff4fc8}
+:root[data-theme=dark]{--bg:#130828;--card:#1f1040;--ink:#f6ecff;--mut:#b9a6dc;--line:#3d2670;--acc:#ff6ad5;--in:#5ef2d6;--out:#ff8fa3;--hero:#2d1260;--cyan:#4de8ff;--pink:#ff6ad5}
+html{background:var(--bg)}
+body{background:transparent;min-height:100vh}
+/* matahari dan grid, di belakang isi */
+body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:
+  linear-gradient(transparent 68%,var(--bg) 68%,transparent 84%),
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--cyan) 22%,transparent) 0 1px,transparent 1px 44px) bottom/100% 30% no-repeat,
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--pink) 22%,transparent) 0 1px,transparent 1px 26px) bottom/100% 30% no-repeat,
+  radial-gradient(circle at 85% 8%,color-mix(in srgb,var(--pink) 30%,transparent),transparent 38%),
+  radial-gradient(circle at 0% 45%,color-mix(in srgb,var(--cyan) 18%,transparent),transparent 40%)}
+body.wall::after{display:none}
+.card,.item{box-shadow:0 6px 20px color-mix(in srgb,var(--pink) 10%,transparent)}
+.hero{position:relative;background:linear-gradient(160deg,#2d1260,#6d1f8f 60%,#b8307f);overflow:hidden}
+.hero::after{content:"";position:absolute;right:-26px;top:-26px;width:120px;height:120px;border-radius:50%;opacity:.5;
+ background:linear-gradient(#ffd86b,#ff4fc8);-webkit-mask:repeating-linear-gradient(#000 0 9px,transparent 9px 13px);mask:repeating-linear-gradient(#000 0 9px,transparent 9px 13px)}
+.hero>*{position:relative;z-index:1}
+.pri,nav [aria-current=page]{background:linear-gradient(90deg,#ff4fc8,#8b5cf6);border-color:transparent;color:#fff}
+a.pri{color:#fff}
+#fab{background:linear-gradient(135deg,#ff4fc8,#8b5cf6 55%,#22c5e8)}
+.bar i{background:linear-gradient(90deg,var(--pink),var(--cyan))}
+header h1,nav strong{letter-spacing:.06em}
+
+/* Sparkline saldo */
+.spark{margin-top:12px;touch-action:pan-y;cursor:crosshair}
+.hero .spark span{opacity:1}
+.spark>small{display:block;opacity:.75;font-size:11px;margin-bottom:4px}
+.spark .plot{position:relative;height:64px}
+.spark svg{width:100%;height:64px;overflow:visible}
+.spark .dot{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #4de8ff99;pointer-events:none}
+.spark .tip{position:absolute;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;background:#fff;color:#2a1650;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;box-shadow:0 4px 14px #0006;pointer-events:none;z-index:2}
+
+/* Gradient sweep saat aplikasi dibuka: gelombang menyapu ke Beranda */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000b2d;pointer-events:none;animation:sapu .75s .85s cubic-bezier(.7,0,.25,1) forwards,hilang 0s 1.65s forwards}
+#splash img{width:min(62vw,280px);animation:logo .6s cubic-bezier(.2,.8,.2,1) both}
+#splash svg{position:absolute;top:0;bottom:0;right:calc(100% - 1px);width:45vw;height:100%}
+@keyframes logo{from{opacity:0;transform:scale(.86)}}
+@keyframes sapu{to{transform:translateX(146vw)}}
+@keyframes hilang{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}

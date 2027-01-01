@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.bangdikzz7372.aruswish'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.bangdikzz7372.aruswish'
+        minSdk 23
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+    // Kunci tanda tangan tetap (opsional, lewat GitHub Secrets). Tanpa itu dipakai kunci debug.
+    def ks = System.getenv('KEYSTORE_FILE')
+    if (ks) signingConfigs { tetap { storeFile file(ks); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias 'aruswish'; keyPassword System.getenv('KEYSTORE_PASSWORD') } }
+    buildTypes { release { signingConfig ks ? signingConfigs.tetap : signingConfigs.debug } }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
