@@ -32,4 +32,4 @@ jobs:
       - name: Terbitkan di halaman Releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "apk-$GITHUB_RUN_NUMBER" ArusWish.apk --target "$GITHUB_SHA" --title "ArusWish APK $GITHUB_RUN_NUMBER" --notes "Unduh ArusWish.apk lalu pasang di HP Android. Kunci: $([ -n "$KEYSTORE_FILE" ] && echo tetap || echo debug)."
+        run: gh release create "apk-$GITHUB_RUN_NUMBER" ArusWish.apk --target "$GITHUB_SHA" --title "ArusWish APK $GITHUB_RUN_NUMBER" --notes "Unduh ArusWish.apk lalu pasang di HP Android. Kunci $([ -n "$KEYSTORE_FILE" ] && echo tetap || echo debug)."
